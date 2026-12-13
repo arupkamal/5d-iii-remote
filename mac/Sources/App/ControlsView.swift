@@ -31,6 +31,11 @@ struct ControlsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(model.session != .live)
+            Section("Picture") {
+                Toggle("Invert colors", isOn: $model.inverted).toggleStyle(.checkbox)
+                Text("Changes live view only. Saved photos keep their normal colors.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Focus assist") {
                 Toggle("Focus peaking (P)", isOn: $model.peaking)
                 Picker("Sensitivity", selection: $model.sensitivity) {

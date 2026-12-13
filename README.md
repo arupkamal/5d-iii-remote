@@ -9,6 +9,7 @@ There are two versions with the same features: a **native Mac app** (Swift and S
 - **Zoom** 1x / 5x / 10x around the focus point.
 - **Manual focus steps**: small, medium and big, with buttons or keys (`;` nearer, `'` farther; add `Cmd` for medium, `Ctrl` for big).
 - **Focus peaking** (red edge highlight) and a numeric **sharpness score** with a "best so far" bar for pin-sharp manual focus.
+- **Invert colors** checkbox that shows live view as a negative, for example to view black and white film negatives as positives (native app only). Saved photos are not changed.
 - **Take photo** (button or space bar): full-resolution files saved to `~/Pictures/5D Mark III`.
 - **ISO / aperture / shutter speed** controls (what can be changed depends on the camera's mode dial).
 - **Uploads** of every photo to Amazon S3, Google Cloud Storage and/or FTP/FTPS.

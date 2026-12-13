@@ -24,6 +24,7 @@ final class AppModel: ObservableObject {
     @Published var sensitivity = PeakingSensitivity.medium {
         didSet { processor.setPeaking(peaking, sensitivity: sensitivity) }
     }
+    @Published var inverted = false { didSet { processor.setInverted(inverted) } }
     @Published var showsControls = true
 
     let processor = FrameProcessor()

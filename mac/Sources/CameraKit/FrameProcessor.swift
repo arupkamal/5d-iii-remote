@@ -35,6 +35,7 @@ public final class FrameProcessor: @unchecked Sendable {
         var focus = CGPoint(x: 0.5, y: 0.5)
         var peaking = false
         var sensitivity = PeakingSensitivity.medium
+        var inverted = false
         var settleUntil = Date.distantPast
         var generation = 0
     }
@@ -63,6 +64,9 @@ public final class FrameProcessor: @unchecked Sendable {
     public func setPeaking(_ on: Bool, sensitivity: PeakingSensitivity) {
         change { $0.peaking = on; $0.sensitivity = sensitivity }
     }
+
+    /// Shows the picture as a negative. Sharpness and peaking stay the same.
+    public func setInverted(_ on: Bool) { change { $0.inverted = on } }
 
     public func setView(zoom: Int, focus: CGPoint) {
         change { $0.zoom = zoom; $0.focus = focus }
@@ -116,6 +120,13 @@ public final class FrameProcessor: @unchecked Sendable {
         }
         let score = smooth(sharpness(in: box, w, h), options)
 
+        if options.inverted {
+            for i in 0..<(w * h) {
+                pixels[i * 4] = 255 - pixels[i * 4]
+                pixels[i * 4 + 1] = 255 - pixels[i * 4 + 1]
+                pixels[i * 4 + 2] = 255 - pixels[i * 4 + 2]
+            }
+        }
         if options.peaking {
             // Magnified frames are softer per pixel than the 1x view, so lower the bar a little.
             let limit = options.sensitivity.threshold * (magnified ? 0.85 : 1)

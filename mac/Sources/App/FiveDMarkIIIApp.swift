@@ -70,6 +70,7 @@ struct CameraCommands: Commands {
             }
             Divider()
             Toggle("Focus Peaking", isOn: $model.peaking)
+            Toggle("Invert Colors", isOn: $model.inverted)
             Button("Reset Best Sharpness") { model.processor.resetScore() }
             Divider()
             Button("Open Photos Folder") { model.openPhotosFolder() }
