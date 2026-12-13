@@ -1,0 +1,29 @@
+<Window x:Class="FiveDIIIRemote.App.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Camera setup" Width="600" Height="620" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0,3" /></Style>
+    </Window.Resources>
+    <DockPanel Margin="18">
+        <Button DockPanel.Dock="Bottom" Content="Close" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" Margin="0,12,0,0" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock FontSize="18" FontWeight="SemiBold" Text="On the camera" />
+                <TextBlock Text="•  Lens switch on AF. Click-to-focus and the focus steps both need it." />
+                <TextBlock Text="•  Live View AF method: FlexiZone - Single. In Face+Tracking mode the camera ignores clicks." />
+                <TextBlock Text="•  Auto power off: Disable. Otherwise the camera disappears after about a minute without live view." />
+                <TextBlock Text="•  Mode dial: M allows ISO, aperture and shutter speed, Av allows aperture and ISO, Tv allows shutter speed and ISO." />
+                <TextBlock FontSize="18" FontWeight="SemiBold" Margin="0,18,0,3" Text="The USB driver" />
+                <TextBlock Text="Windows gives the camera its photo import driver. This app needs the WinUSB driver instead, which is part of Windows. You switch it once." />
+                <TextBlock FontWeight="SemiBold" Text="While WinUSB is active, EOS Utility, Windows photo import and Lightroom tethering do not see the camera. Card readers are not affected, and you can switch back." />
+                <TextBlock Text="1.  Connect the camera with its USB cable and switch it on." />
+                <TextBlock Text="2.  Open the driver folder and double-click “Switch camera to WinUSB”." />
+                <TextBlock Text="3.  Click Yes when Windows asks for administrator rights." />
+                <TextBlock Text="4.  When the window says it is finished, press Enter." />
+                <TextBlock Text="To undo it, double-click “Switch camera back” in the same folder. Both change only the 5D Mark III." />
+                <Button Content="Open the driver folder" Click="OpenFolder_Click" Margin="0,10,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

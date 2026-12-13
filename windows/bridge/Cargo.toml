@@ -1,0 +1,21 @@
+[package]
+name = "eos-bridge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "C interface to eos-5d3 for the Windows version of 5D III Remote"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[lib]
+name = "eos_bridge"
+crate-type = ["cdylib"]
+
+[dependencies]
+eos-5d3 = { git = "https://github.com/arupkamal/eos-5d3", rev = "f1883c0" }
+# Only to see which driver Windows uses for the camera. Same version as eos-5d3.
+nusb = "0.2.9"
+
+[profile.release]
+lto = true
+strip = "symbols"

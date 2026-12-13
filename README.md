@@ -1,15 +1,15 @@
 # 5D III Remote
 
-A macOS desktop app for tethered shooting with a Canon EOS 5D Mark III over USB.
+A macOS and Windows desktop app for tethered shooting with a Canon EOS 5D Mark III over USB.
 
-There are two versions with the same features: a **native Mac app** (Swift and SwiftUI, in [`mac/`](mac)) and the original **Python app**. Use one at a time, since only one program can talk to the camera.
+There are three versions: a **native Mac app** (Swift and SwiftUI, in [`mac/`](mac)), a **Windows app** (in [`windows/`](windows), see [its README](windows/README.md)) and the original **Python app** for the Mac. Use one at a time, since only one program can talk to the camera.
 
 - **Connection check**: shows whether the camera is plugged in and switched on (`--cli` and `--watch` modes for the terminal).
 - **Live view** at up to ~20 fps, with **click-to-focus**: click anywhere on the picture to autofocus there.
 - **Zoom** 1x / 5x / 10x around the focus point.
 - **Manual focus steps**: small, medium and big, with buttons or keys (`;` nearer, `'` farther; add `Cmd` for medium, `Ctrl` for big).
 - **Focus peaking** (red edge highlight) and a numeric **sharpness score** with a "best so far" bar for pin-sharp manual focus.
-- **Invert colors** checkbox that shows live view as a negative, for example to view black and white film negatives as positives (native app only). Saved photos are not changed.
+- **Invert colors** checkbox that shows live view as a negative, for example to view black and white film negatives as positives (native apps only). Every photo taken meanwhile is saved twice: the original from the camera, and an inverted full-size JPEG with `_inverted` in its name.
 - **Take photo** (button or space bar): full-resolution files saved to `~/Pictures/5D Mark III`.
 - **ISO / aperture / shutter speed** controls (what can be changed depends on the camera's mode dial).
 - **Uploads** of every photo to Amazon S3, Google Cloud Storage and/or FTP/FTPS.
@@ -81,4 +81,5 @@ See [docs/TECHNICAL.md](docs/TECHNICAL.md) (written for the Python version; the 
 | `mac/Sources/App` | Native app: windows, controls, hotkeys |
 | `mac/build.sh` | Builds the native app with its libraries and icon |
 | `mac/make-dmg.sh` | Builds the app and packs it into a disk image |
+| `windows/` | Windows app: C# and WPF, with the camera library [eos-5d3](https://github.com/arupkamal/eos-5d3) |
 | `docs/WINDOWS_PROJECT.md` | Project definition and requirements for a Windows version |

@@ -1,0 +1,177 @@
+<Window x:Class="FiveDIIIRemote.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:FiveDIIIRemote.App"
+        Title="5D III Remote" Icon="Assets/app.ico" Width="1240" Height="760" MinWidth="900" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,16,0,6" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Step" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Padding" Value="0,4" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Top -->
+        <DockPanel DockPanel.Dock="Top" Margin="10,8" LastChildFill="False">
+            <Button Content="{Binding ToggleText}" IsEnabled="{Binding CanToggle}" Click="Toggle_Click"
+                    ToolTip="Start or stop live view (Ctrl+L)" />
+            <StackPanel Orientation="Horizontal" Margin="16,0" IsEnabled="{Binding IsLive}">
+                <RadioButton Content="1×" GroupName="Zoom" IsChecked="{Binding Is1x}"
+                             MinWidth="0" Margin="0,0,10,0" ToolTip="Whole picture (Ctrl+1)" AutomationProperties.Name="Zoom 1x" />
+                <RadioButton Content="5×" GroupName="Zoom" IsChecked="{Binding Is5x}"
+                             MinWidth="0" Margin="0,0,10,0" ToolTip="Magnify around the focus point (Ctrl+2)" AutomationProperties.Name="Zoom 5x" />
+                <RadioButton Content="10×" GroupName="Zoom" IsChecked="{Binding Is10x}"
+                             MinWidth="0" ToolTip="Magnify around the focus point (Ctrl+3)" AutomationProperties.Name="Zoom 10x" />
+            </StackPanel>
+            <CheckBox Content="Invert colors" IsChecked="{Binding Inverted}" VerticalAlignment="Center"
+                      ToolTip="Shows live view as a negative and saves an inverted JPEG next to every photo." />
+            <Button DockPanel.Dock="Right" x:Name="CloseButton" Content="Close" Click="Close_Click" Margin="6,0,0,0"
+                    ToolTip="Close the app (Alt+F4)" Visibility="Collapsed" />
+            <Button DockPanel.Dock="Right" x:Name="FullScreenButton" Content="Full screen" Click="FullScreen_Click" Margin="6,0,0,0"
+                    ToolTip="Full screen on or off (F11)" />
+            <Button DockPanel.Dock="Right" Content="Uploads" Click="Uploads_Click" Margin="6,0,0,0" ToolTip="Upload settings (Ctrl+,)" />
+            <Button DockPanel.Dock="Right" Content="Photos" Click="Photos_Click" Margin="6,0,0,0" ToolTip="Open the photos folder (Ctrl+Shift+O)" />
+            <Button DockPanel.Dock="Right" Content="Setup" Click="Setup_Click" ToolTip="Camera settings and the USB driver" />
+        </DockPanel>
+
+        <!-- Bottom -->
+        <Grid DockPanel.Dock="Bottom" Margin="12,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" MaxWidth="460" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="OrangeRed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding IsConnected}" Value="True"><Setter Property="Fill" Value="LimeGreen" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+                <TextBlock Text="{Binding ConnectionText}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding Status}" ToolTip="{Binding Status}" Margin="16,0" Opacity="0.8"
+                       TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Grid.Column="2" Text="{Binding UploadStatus}" ToolTip="{Binding UploadStatus}" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers><DataTrigger Binding="{Binding UploadFailed}" Value="True"><Setter Property="Foreground" Value="DarkOrange" /></DataTrigger></Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <!-- Right -->
+        <ScrollViewer DockPanel.Dock="Right" Width="290" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="14,0,14,14">
+                <Button Content="{Binding PhotoText}" Style="{DynamicResource AccentButtonStyle}" IsEnabled="{Binding CanShoot}" Click="Photo_Click"
+                        HorizontalAlignment="Stretch" Padding="0,10" FontSize="15" ToolTip="Space or Ctrl+T" />
+
+                <StackPanel IsEnabled="{Binding IsLive}">
+                    <TextBlock Style="{StaticResource Heading}" Text="Exposure" />
+                    <DockPanel Margin="0,2">
+                        <TextBlock Text="Mode dial" Width="100" />
+                        <TextBlock Text="{Binding ModeName}" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Exposure}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type app:ExposureRow}">
+                                <DockPanel Margin="0,3">
+                                    <TextBlock Text="{Binding Name}" Width="100" VerticalAlignment="Center" />
+                                    <Grid>
+                                        <ComboBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" MaxDropDownHeight="360"
+                                                  Visibility="{Binding CanChange, Converter={StaticResource Visible}}"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                        <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Margin="0,5"
+                                                   Visibility="{Binding IsFixed, Converter={StaticResource Visible}}"
+                                                   ToolTip="The mode dial decides this. M = all three, Av = aperture, Tv = shutter speed." />
+                                    </Grid>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Refresh" Click="Refresh_Click" Margin="0,4,0,0" ToolTip="Read the settings again after changing them on the camera" />
+
+                    <TextBlock Style="{StaticResource Heading}" Text="Focus" />
+                    <DockPanel Margin="0,2">
+                        <TextBlock Text="Nearer" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource Step}" Content="‹" Tag="-1" Click="Step_Click" ToolTip="Small step (;)" AutomationProperties.Name="Nearer, small step" />
+                            <Button Style="{StaticResource Step}" Content="‹‹" Tag="-2" Click="Step_Click" ToolTip="Medium step (Shift+;)" AutomationProperties.Name="Nearer, medium step" />
+                            <Button Style="{StaticResource Step}" Content="‹‹‹" Tag="-3" Click="Step_Click" ToolTip="Big step (Ctrl+;)" AutomationProperties.Name="Nearer, big step" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock Text="Farther" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource Step}" Content="›" Tag="1" Click="Step_Click" ToolTip="Small step (')" AutomationProperties.Name="Farther, small step" />
+                            <Button Style="{StaticResource Step}" Content="››" Tag="2" Click="Step_Click" ToolTip="Medium step (Shift+')" AutomationProperties.Name="Farther, medium step" />
+                            <Button Style="{StaticResource Step}" Content="›››" Tag="3" Click="Step_Click" ToolTip="Big step (Ctrl+')" AutomationProperties.Name="Farther, big step" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Keys: ; nearer, ' farther. Add Shift for medium or Ctrl for big steps." />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Focus assist" />
+                <CheckBox Content="Focus peaking (P)" IsChecked="{Binding Peaking}" />
+                <DockPanel Margin="0,4">
+                    <TextBlock Text="Sensitivity" Width="100" VerticalAlignment="Center" />
+                    <ComboBox ItemsSource="{Binding Sensitivities}" SelectedItem="{Binding Sensitivity}" AutomationProperties.Name="Peaking sensitivity" />
+                </DockPanel>
+                <DockPanel Margin="0,8,0,2">
+                    <TextBlock Text="Sharpness" VerticalAlignment="Bottom" />
+                    <TextBlock Text="{Binding Display.CurrentText}" Foreground="{Binding Display.ScoreBrush}" FontSize="24" FontWeight="Bold"
+                               HorizontalAlignment="Right" />
+                </DockPanel>
+                <ProgressBar Maximum="1" Value="{Binding Display.Ratio, Mode=OneWay}" Foreground="{Binding Display.ScoreBrush}" Height="6"
+                             AutomationProperties.Name="Sharpness compared with the best" />
+                <DockPanel Margin="0,6">
+                    <TextBlock Text="{Binding Display.BestText}" VerticalAlignment="Center" Opacity="0.8" />
+                    <Button Content="Reset best" Click="ResetBest_Click" HorizontalAlignment="Right" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="Zoom in, then step focus until the bar is full." />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Picture -->
+        <Grid Background="Black">
+            <app:AspectBox Visibility="{Binding ShowsPicture, Converter={StaticResource Visible}}">
+                <Grid x:Name="Picture" ClipToBounds="True" Background="Black" Cursor="Cross" MouseLeftButtonDown="Picture_Click"
+                      SizeChanged="Picture_SizeChanged" AutomationProperties.Name="Live view. Click to focus.">
+                    <Image x:Name="LiveImage" Source="{Binding Display.Image}" Stretch="Fill" RenderTransformOrigin="0.5,0.5"
+                           RenderOptions.BitmapScalingMode="Linear" />
+                    <Canvas IsHitTestVisible="False">
+                        <Rectangle x:Name="FocusFrame" Stroke="Lime" StrokeThickness="2" Visibility="Collapsed" />
+                    </Canvas>
+                </Grid>
+            </app:AspectBox>
+            <StackPanel VerticalAlignment="Center" MaxWidth="460" Margin="20"
+                        Visibility="{Binding ShowsWelcome, Converter={StaticResource Visible}}">
+                <TextBlock Text="{Binding Title}" FontSize="22" TextAlignment="Center" TextWrapping="Wrap" Foreground="White" />
+                <TextBlock Text="{Binding Detail}" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap" Foreground="#CCCCCC" />
+                <TextBlock Text="{Binding Problem}" Margin="0,14,0,0" TextAlignment="Center" TextWrapping="Wrap" Foreground="Orange"
+                           Visibility="{Binding HasProblem, Converter={StaticResource Visible}}" AutomationProperties.LiveSetting="Assertive" />
+                <Button Content="Start live view" Click="Toggle_Click" Style="{DynamicResource AccentButtonStyle}" IsEnabled="{Binding CanStart}" HorizontalAlignment="Center"
+                        Visibility="{Binding CanStart, Converter={StaticResource Visible}}" Padding="22,9" Margin="0,20,0,0" FontSize="15" />
+                <Button Content="Camera setup" Click="Setup_Click" HorizontalAlignment="Center" Margin="0,20,0,0"
+                        Visibility="{Binding NeedsDriver, Converter={StaticResource Visible}}" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Visibility="{Binding IsConnecting, Converter={StaticResource Visible}}">
+                <ProgressBar IsIndeterminate="True" Width="200" Height="4" />
+                <TextBlock Text="{Binding Status}" Foreground="#CCCCCC" TextAlignment="Center" Margin="0,12,0,0" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

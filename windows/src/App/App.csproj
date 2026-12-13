@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <SelfContained>true</SelfContained>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>FiveDIIIRemote.App</RootNamespace>
+    <AssemblyName>5D III Remote</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- The built-in Windows 11 look is still marked as experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <Bridge>..\..\bridge\target\x86_64-pc-windows-msvc\release\eos_bridge.dll</Bridge>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Camera\Camera.csproj" />
+    <Resource Include="Assets\app.ico" />
+    <None Include="$(Bridge)" Link="eos_bridge.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\driver\*.*" LinkBase="driver" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckBridge" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(Bridge)')" Text="eos_bridge.dll is missing. Run windows\build.ps1, which builds it first." />
+  </Target>
+</Project>

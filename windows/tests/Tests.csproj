@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <SelfContained>true</SelfContained>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>FiveDIIIRemote.Tests</RootNamespace>
+    <AssemblyName>FiveDIIIRemote.Tests</AssemblyName>
+    <!-- xUnit's hint about cancellation tokens: every test here is short. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="Xunit" />
+    <Using Include="FiveDIIIRemote.App" />
+    <Using Include="FiveDIIIRemote.Camera" />
+    <Using Include="FiveDIIIRemote.Core" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <ProjectReference Include="..\src\App\App.csproj" />
+  </ItemGroup>
+</Project>
