@@ -1,4 +1,4 @@
-# 5D Mark III Checker — Technical Documentation
+# 5D III Remote — Technical Documentation
 
 This document describes how the app works internally: its architecture, threading model, how it talks to the Canon EOS 5D Mark III, the camera quirks it works around, the focus-peaking and sharpness algorithms, the upload subsystem, and how it was tested. It is written for developers who want to understand, maintain or extend the code.
 
@@ -106,8 +106,8 @@ Files created at runtime, outside the repository:
 | Path | Contents |
 |---|---|
 | `~/Pictures/5D Mark III/` | Captured photos (`IMG_YYYYMMDD_HHMMSS.CR2`, etc.) |
-| `~/Library/Application Support/5D Mark III Checker/uploads.json` | Upload settings (no secrets) |
-| macOS Keychain, service `5D Mark III Checker` | `s3_secret_access_key`, `ftp_password` |
+| `~/Library/Application Support/5D III Remote/uploads.json` | Upload settings (no secrets) |
+| macOS Keychain, service `5D III Remote` | `s3_secret_access_key`, `ftp_password` |
 
 ---
 
@@ -577,7 +577,7 @@ The 5D Mark III's **mode dial is physical** and cannot be changed remotely. It d
 
 ### Configuration
 
-`uploads.json` (in `~/Library/Application Support/5D Mark III Checker/`) has this structure. These are the defaults from `DEFAULTS`:
+`uploads.json` (in `~/Library/Application Support/5D III Remote/`) has this structure. These are the defaults from `DEFAULTS`:
 
 ```json
 {
@@ -591,7 +591,7 @@ The 5D Mark III's **mode dial is physical** and cannot be changed remotely. It d
 
 `load_config()` deep-copies `DEFAULTS` and overlays the saved file, so new keys added in future versions get default values. The file contains **no secrets**.
 
-Secrets are stored in the macOS Keychain through `keyring`, under service `5D Mark III Checker`:
+Secrets are stored in the macOS Keychain through `keyring`, under service `5D III Remote`:
 
 | Account | Secret |
 |---|---|

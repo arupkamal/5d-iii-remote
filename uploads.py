@@ -1,6 +1,6 @@
 """Upload saved photos to Amazon S3, Google Cloud Storage and/or an FTP server.
 
-Settings live in ~/Library/Application Support/5D Mark III Checker/uploads.json.
+Settings live in ~/Library/Application Support/5D III Remote/uploads.json.
 Secrets (S3 secret key, FTP password) are kept in the macOS Keychain, not in that file.
 """
 
@@ -15,7 +15,7 @@ from tkinter import filedialog, ttk
 
 import keyring
 
-APP_NAME = "5D Mark III Checker"
+APP_NAME = "5D III Remote"
 CONFIG_DIR = os.path.expanduser(f"~/Library/Application Support/{APP_NAME}")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "uploads.json")
 KEYCHAIN_SERVICE = APP_NAME

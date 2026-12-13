@@ -1,6 +1,8 @@
-# 5D Mark III Checker
+# 5D III Remote
 
 A macOS desktop app for tethered shooting with a Canon EOS 5D Mark III over USB.
+
+There are two versions with the same features: a **native Mac app** (Swift and SwiftUI, in [`mac/`](mac)) and the original **Python app**. Use one at a time, since only one program can talk to the camera.
 
 - **Connection check**: shows whether the camera is plugged in and switched on (`--cli` and `--watch` modes for the terminal).
 - **Live view** at up to ~20 fps, with **click-to-focus**: click anywhere on the picture to autofocus there.
@@ -11,15 +13,35 @@ A macOS desktop app for tethered shooting with a Canon EOS 5D Mark III over USB.
 - **ISO / aperture / shutter speed** controls (what can be changed depends on the camera's mode dial).
 - **Uploads** of every photo to Amazon S3, Google Cloud Storage and/or FTP/FTPS.
 
-## Setup
+## Native Mac app
+
+Build it once. This needs the Xcode command line tools (`xcode-select --install`), not the full Xcode:
 
 ```bash
 brew install libgphoto2 pkgconf
-python3 -m venv .venv
+mac/build.sh
+```
+
+This creates `5D III Remote.app` in this folder. Drag it to Applications if you like. The camera libraries are inside the app, so it runs without Homebrew or Python.
+
+To make a disk image for installing it, run `mac/make-dmg.sh`.
+
+- Needs the macOS version the Homebrew libraries were built for, or later (the build prints it), on the same type of processor.
+- The app is signed for local use only. A copy downloaded on another Mac will be blocked by Gatekeeper unless it is signed with an Apple Developer ID and notarized.
+- Shortcuts: `Cmd+L` starts and stops live view, `Cmd+T` or space takes a photo, `Cmd+1` / `2` / `3` zoom, `P` toggles peaking, and the focus keys are the ones above.
+- S3 sign-in uses an access key or `~/.aws/credentials`; AWS single sign-on profiles only work in the Python version.
+
+`enginetest` checks the camera code without the window: `cd mac && swift run -c release enginetest camera /tmp`.
+
+## Python app: setup
+
+```bash
+brew install libgphoto2 pkgconf python-tk@3.12
+python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-## Run
+## Python app: run
 
 Double-click `Start Camera App.command`, or:
 
@@ -40,11 +62,11 @@ python3 camera_check.py --watch            # print when the camera connects / di
 - macOS's camera service (`ptpcamerad`) grabs the camera as soon as it is connected. The app stops it so it can talk to the camera; macOS restarts it automatically.
 - Over USB the camera's 10x live view is identical to 5x, so 10x is a crop of the native-resolution 5x view.
 - The camera sends most live view frames with a corrupted 32-byte JPEG header; the app repairs them using the header of a good frame.
-- Upload settings are stored in `~/Library/Application Support/5D Mark III Checker/uploads.json`; the S3 secret key and FTP password are stored in the macOS Keychain.
+- Upload settings are stored in `~/Library/Application Support/5D III Remote/uploads.json`; the S3 secret key and FTP password are stored in the macOS Keychain.
 
 ## Technical documentation
 
-See [docs/TECHNICAL.md](docs/TECHNICAL.md) for the architecture, threading model, camera protocol details and quirks, the focus peaking and sharpness algorithms, the upload subsystem, testing, troubleshooting and how to extend the app.
+See [docs/TECHNICAL.md](docs/TECHNICAL.md) (written for the Python version; the native app uses the same camera protocol and algorithms) for the architecture, threading model, camera protocol details and quirks, the focus peaking and sharpness algorithms, the upload subsystem, testing, troubleshooting and how to extend the app.
 
 ## Files
 
@@ -54,3 +76,7 @@ See [docs/TECHNICAL.md](docs/TECHNICAL.md) for the architecture, threading model
 | `liveview.py` | Live view, focus, zoom, capture and exposure settings (via libgphoto2) |
 | `peaking.py` | Focus peaking overlay and sharpness score |
 | `uploads.py` | S3 / Google Cloud Storage / FTP uploads and their settings window |
+| `mac/Sources/CameraKit` | Native app: camera engine, focus peaking, uploads |
+| `mac/Sources/App` | Native app: windows, controls, hotkeys |
+| `mac/build.sh` | Builds the native app with its libraries and icon |
+| `mac/make-dmg.sh` | Builds the app and packs it into a disk image |

@@ -94,7 +94,7 @@ def run_gui():
     titles = {"connected": "Connected", "other_canon": "Different Canon device", "missing": "Not connected"}
 
     root = tk.Tk()
-    root.title("5D Mark III Checker")
+    root.title("5D III Remote")
     root.geometry("440x280")
     root.resizable(False, False)
 
