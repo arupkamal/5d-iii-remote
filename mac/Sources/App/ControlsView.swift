@@ -33,7 +33,7 @@ struct ControlsView: View {
             .disabled(model.session != .live)
             Section("Picture") {
                 Toggle("Invert colors", isOn: $model.inverted).toggleStyle(.checkbox)
-                Text("Changes live view only. Saved photos keep their normal colors.")
+                Text("Every photo is also saved as an inverted JPEG. The original is not changed.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Focus assist") {

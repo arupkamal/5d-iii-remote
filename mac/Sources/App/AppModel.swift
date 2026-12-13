@@ -93,6 +93,7 @@ final class AppModel: ObservableObject {
     func stopAndWait() {
         engine?.stop()
         engine?.waitUntilEnded(timeout: 12)  // long enough for a photo in progress to be saved
+        CameraEngine.waitForCopies()
     }
 
     private func handle(_ event: CameraEvent) {
@@ -107,14 +108,9 @@ final class AppModel: ObservableObject {
             isCapturing = false
             guard let photo = files.first else { return }
             lastPhoto = photo
-            uploader.upload(files) { text, failed in
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated {
-                        AppModel.shared.uploadStatus = text
-                        AppModel.shared.uploadFailed = failed
-                    }
-                }
-            }
+            upload(files)
+        case .copyFinished(let copy):
+            upload([copy])
         case .ended(let error):
             usb = USBStatus.current()
             // "Not found" adds nothing when the window already says the camera is not connected.
@@ -126,6 +122,17 @@ final class AppModel: ObservableObject {
             if let activity { ProcessInfo.processInfo.endActivity(activity) }
             activity = nil
             display.clear()
+        }
+    }
+
+    private func upload(_ files: [URL]) {
+        uploader.upload(files) { text, failed in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    AppModel.shared.uploadStatus = text
+                    AppModel.shared.uploadFailed = failed
+                }
+            }
         }
     }
 
@@ -157,7 +164,7 @@ final class AppModel: ObservableObject {
     func takePhoto() {
         guard canShoot else { return }
         isCapturing = true
-        engine?.takePhoto()
+        engine?.takePhoto(inverted: inverted)
     }
 
     func set(_ setting: ExposureSetting, to value: String) {

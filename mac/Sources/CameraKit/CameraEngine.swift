@@ -47,6 +47,8 @@ public enum CameraEvent: Sendable {
     case status(String)
     case exposure(ExposureInfo)
     case captureFinished([URL])
+    /// The inverted copy of a photo is on the disk. Can arrive after the session has ended.
+    case copyFinished(URL)
     /// The session is over and the camera has been released. `error` is nil after a normal stop.
     case ended(error: String?)
 }
@@ -61,7 +63,7 @@ public final class CameraEngine: @unchecked Sendable {
         case focus(CGPoint)
         case zoom(Int, CGPoint)
         case nudge(FocusStep)
-        case capture
+        case capture(inverted: Bool)
         case readExposure
         case setExposure(ExposureSetting, String)
     }
@@ -84,7 +86,10 @@ public final class CameraEngine: @unchecked Sendable {
     private var zoomState = (level: 1, point: CGPoint(x: 0.5, y: 0.5))
     private var autofocusReleaseAt: Date?
 
-    /// The callbacks run on the camera thread.
+    /// Inverted copies are made here, one at a time, because a full-size picture takes a moment.
+    private static let copies = DispatchQueue(label: "inverted copies", qos: .userInitiated)
+
+    /// The callbacks run on the camera thread, and for inverted copies on a thread of their own.
     public init(processor: FrameProcessor, onFrame: @escaping @Sendable (LiveFrame) -> Void,
                 onEvent: @escaping @Sendable (CameraEvent) -> Void) {
         self.processor = processor
@@ -105,10 +110,13 @@ public final class CameraEngine: @unchecked Sendable {
 
     /// Blocks until the camera has been released. Call `stop()` first.
     public func waitUntilEnded(timeout: Double) { _ = ended.wait(timeout: .now() + timeout) }
+    /// Blocks until all inverted copies are on the disk.
+    public static func waitForCopies() { copies.sync {} }
     public func stop() { locked { stopping = true } }
     public func focus(at point: CGPoint) { send(.focus(point)) }
     public func setZoom(_ level: Int, around point: CGPoint) { send(.zoom(level, point)) }
-    public func takePhoto() { send(.capture) }
+    /// `inverted` also saves a copy with opposite colors.
+    public func takePhoto(inverted: Bool = false) { send(.capture(inverted: inverted)) }
     public func refreshExposure() { send(.readExposure) }
     public func set(_ setting: ExposureSetting, to value: String) { send(.setExposure(setting, value)) }
 
@@ -229,7 +237,7 @@ public final class CameraEngine: @unchecked Sendable {
         case .nudge(let step):
             locked { pendingNudges -= 1 }
             nudgeNow(step)
-        case .capture: captureNow()
+        case .capture(let inverted): captureNow(inverted: inverted)
         case .readExposure: readExposure()
         case .setExposure(let setting, let value):
             do {
@@ -309,7 +317,7 @@ public final class CameraEngine: @unchecked Sendable {
         }
     }
 
-    private func captureNow() {
+    private func captureNow(inverted: Bool) {
         releaseAutofocus()
         status("Taking photo…")
         var saved: [URL] = []
@@ -337,15 +345,30 @@ public final class CameraEngine: @unchecked Sendable {
                 + "If the lens is on AF, the camera may not have been able to focus.")
         }
         onEvent(.captureFinished(saved))
+        // With RAW + JPEG, the JPEG is the better start.
+        if inverted, let photo = saved.first(where: { $0.pathExtension == "JPG" }) ?? saved.first { makeCopy(of: photo) }
         // Live view restarts unmagnified after a shot; put the zoom back.
         if zoomState.level != 1 { try? zoomNow(zoomState.level, around: zoomState.point) }
     }
 
-    private static func freeURL(_ base: String, _ ext: String) -> URL {
-        var url = photosFolder.appendingPathComponent("\(base).\(ext)")
+    private func makeCopy(of photo: URL) {
+        Self.copies.async { [onEvent] in
+            do {
+                let copy = try autoreleasepool { try InvertedCopy.save(photo) }
+                onEvent(.copyFinished(copy))
+                onEvent(.status("Saved \(photo.lastPathComponent) and \(copy.lastPathComponent)."))
+            } catch {
+                onEvent(.status("Saved \(photo.lastPathComponent), but could not make the inverted copy: "
+                    + error.localizedDescription))
+            }
+        }
+    }
+
+    static func freeURL(_ base: String, _ ext: String, in folder: URL = CameraEngine.photosFolder) -> URL {
+        var url = folder.appendingPathComponent("\(base).\(ext)")
         var n = 2
         while FileManager.default.fileExists(atPath: url.path) {
-            url = photosFolder.appendingPathComponent("\(base)_\(n).\(ext)")
+            url = folder.appendingPathComponent("\(base)_\(n).\(ext)")
             n += 1
         }
         return url

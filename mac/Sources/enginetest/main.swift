@@ -1,5 +1,7 @@
 // Command-line check of CameraKit on a real camera, without the app's window.
 //   enginetest camera <folder for snapshots> [--photo]
+// Or of the inverted copy, which is saved next to the photo:
+//   enginetest invert <photo.CR2 or photo.JPG>
 // Or of the uploads, with settings (same format as uploads.json) read from a file:
 //   enginetest upload <s3|gcs|ftp> <settings.json> <file>     (secret in $UPLOAD_SECRET)
 import CameraKit
@@ -35,6 +37,7 @@ func testCamera(folder: String, photo: Bool) -> Int32 {
             log("exposure: \(info.modeName) " + ExposureSetting.allCases.map {
                 "\($0.rawValue)=\(info.settings[$0]?.value ?? "-")(\(info.settings[$0]?.choices.count ?? 0))" }.joined(separator: " "))
         case .captureFinished(let urls): log("captured: \(urls.map(\.path))")
+        case .copyFinished(let url): log("inverted copy: \(url.path)")
         case .ended(let error): ended = true; failure = error; log("ended: \(error ?? "normally")")
         }
     })
@@ -83,13 +86,25 @@ func testUpload(_ name: String, settingsFile: String, file: String) -> Int32 {
     }
 }
 
+func testInvert(_ file: String) -> Int32 {
+    do {
+        print("saved:", try InvertedCopy.save(URL(fileURLWithPath: file)).path)
+        return 0
+    } catch {
+        print("failed:", error.localizedDescription)
+        return 1
+    }
+}
+
 let arguments = CommandLine.arguments
 switch arguments.dropFirst().first {
 case "camera" where arguments.count >= 3:
     exit(testCamera(folder: arguments[2], photo: arguments.contains("--photo")))
+case "invert" where arguments.count == 3:
+    exit(testInvert(arguments[2]))
 case "upload" where arguments.count == 5:
     exit(testUpload(arguments[2], settingsFile: arguments[3], file: arguments[4]))
 default:
-    print("usage: enginetest camera <snapshot folder> [--photo]\n       enginetest upload <s3|gcs|ftp> <settings.json> <file>")
+    print("usage: enginetest camera <snapshot folder> [--photo]\n       enginetest invert <photo>\n       enginetest upload <s3|gcs|ftp> <settings.json> <file>")
     exit(2)
 }
