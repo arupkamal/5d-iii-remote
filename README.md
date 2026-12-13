@@ -80,3 +80,4 @@ See [docs/TECHNICAL.md](docs/TECHNICAL.md) (written for the Python version; the 
 | `mac/Sources/App` | Native app: windows, controls, hotkeys |
 | `mac/build.sh` | Builds the native app with its libraries and icon |
 | `mac/make-dmg.sh` | Builds the app and packs it into a disk image |
+| `docs/WINDOWS_PROJECT.md` | Project definition and requirements for a Windows version |
